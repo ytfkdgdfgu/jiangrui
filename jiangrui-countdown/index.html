@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>给江蕊</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    background:#fff;color:#111;transition:0.8s;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+  }
+  .box{max-width:420px;width:90%;text-align:center;padding:40px 20px;}
+  .hide{display:none!important;}
+  h1{font-size:28px;font-weight:400;margin-bottom:20px;}
+  p{font-size:16px;line-height:1.8;color:#444;}
+  .footer{font-size:13px;color:#999;margin-top:40px;}
+  .countdown{font-size:26px;font-weight:bold;margin:30px 0;letter-spacing:2px;}
+  .cd-label{font-size:14px;color:#666;margin-bottom:10px;}
+  input{padding:12px 16px;font-size:18px;text-align:center;letter-spacing:6px;border:1px solid #ccc;border-radius:8px;outline:none;width:200px;}
+  .btn{padding:10px 36px;margin-top:20px;background:transparent;border:1px solid #111;color:#111;border-radius:20px;cursor:pointer;font-size:15px;}
+  .btn:hover{background:#111;color:#fff;}
+  .error{color:#d00;font-size:13px;margin-top:12px;display:none;}
+  body.love-bg{background:linear-gradient(135deg,#ffe6f2,#ffb3d9);color:#c71585;}
+  body.love-bg .btn{border-color:#c71585;color:#c71585;}
+  body.love-bg .btn:hover{background:#c71585;color:#fff;}
+  .letter{background:rgba(255,255,255,0.75);padding:24px;border-radius:16px;margin-top:20px;backdrop-filter:blur(8px);}
+  .letter p{margin-bottom:12px;color:#333;}
+  #musicBtn{position:fixed;top:16px;right:16px;z-index:99;background:rgba(255,255,255,0.7);border:none;font-size:22px;cursor:pointer;display:none;border-radius:50%;width:42px;height:42px;}
+</style>
+</head>
+<body id="body">
+<button id="musicBtn">🎵</button>
+<audio id="audio" loop preload="auto">
+  <source src="love.mp4" type="audio/mp4">
+  <source src="love.mp3" type="audio/mpeg">
+</audio>
+
+<div class="box">
+  <div id="s1">
+    <h1>给江蕊</h1>
+    <p>有些话想慢慢说，<br>现在先留个悬念 ♡</p>
+    <div class="footer">如果打扰了，就当没收到过</div>
+  </div>
+
+  <div id="s2" class="hide">
+    <h1>给江蕊</h1>
+    <div class="cd-label">距离 告诉江蕊一个小秘密 还有</div>
+    <div class="countdown" id="cd"></div>
+    <div class="footer">记录每一秒<br><br>如果打扰了，就当没收到过</div>
+  </div>
+
+  <div id="s3" class="hide">
+    <h1>给江蕊</h1>
+    <p>如果想知道答案，<br>就跟我要密码 ♡</p>
+    <input type="password" id="pwd" placeholder="请输入密码" maxlength="4">
+    <div class="error" id="err">密码不对，再想想哦~</div>
+    <button class="btn" onclick="checkPwd()">确 认</button>
+    <div class="footer" style="margin-top:30px;">如果打扰了，就当没收到过</div>
+  </div>
+
+  <div id="s4" class="hide">
+    <h1>给江蕊</h1>
+    <div class="letter">
+      <p>时间到了，这就是那个小秘密。<br><br>
+      其实，我喜欢你很久了。<br>
+      不是一时冲动，而是每一次想起你，<br>都觉得世界温柔了许多。<br>
+      希望这份心意，能像风一样轻轻吹进你心里。</p>
+    </div>
+    <div class="footer" style="margin-top:30px;">如果打扰了，就当没收到过</div>
+  </div>
+</div>
+
+<script>
+  function bjNow(){
+    const s = new Date().toLocaleString("en-US", {timeZone:"Asia/Shanghai"});
+    return new Date(s);
+  }
+
+  const START_CD = new Date("2027-04-01T00:00:00+08:00");
+  const END_CD   = new Date("2029-06-09T00:00:00+08:00");
+  const PWD = "2601";
+
+  const s1=document.getElementById("s1"), s2=document.getElementById("s2"),
+        s3=document.getElementById("s3"), s4=document.getElementById("s4"),
+        body=document.getElementById("body"), cd=document.getElementById("cd"),
+        pwd=document.getElementById("pwd"), err=document.getElementById("err"),
+        audio=document.getElementById("audio"), mb=document.getElementById("musicBtn");
+
+  function show(el){el.classList.remove("hide");}
+  function hide(el){el.classList.add("hide");}
+
+  function updateCd(){
+    const now=bjNow(), diff=END_CD-now;
+    if(diff<=0){cd.innerText="00天 00时 00分 00秒";return;}
+    const d=Math.floor(diff/86400000), h=Math.floor((diff%86400000)/3600000),
+          m=Math.floor((diff%3600000)/60000), s=Math.floor((diff%60000)/1000);
+    cd.innerText=`${String(d).padStart(2,'0')}天 ${String(h).padStart(2,'0')}时 ${String(m).padStart(2,'0')}分 ${String(s).padStart(2,'0')}秒`;
+  }
+
+  function checkPwd(){
+    if(pwd.value===PWD){
+      hide(s3); show(s4);
+      body.classList.add("love-bg");
+      mb.style.display="block";
+      audio.play().catch(()=>{});
+    }else{
+      err.style.display="block"; pwd.value=""; pwd.focus();
+    }
+  }
+
+  mb.onclick=()=>{ audio.paused?audio.play():audio.pause(); };
+  pwd.onkeydown=e=>{ if(e.key==="Enter")checkPwd(); };
+
+  (function init(){
+    const now=bjNow();
+    if(now<START_CD){
+      show(s1);
+    }else if(now<END_CD){
+      show(s2);
+      updateCd();
+      setInterval(updateCd,1000);
+    }else{
+      show(s3);
+    }
+  })();
+</script>
+</body>
+</html>
